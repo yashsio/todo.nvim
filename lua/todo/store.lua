@@ -9,6 +9,19 @@ end
 
 M.trim = trim
 
+function M.expand(path)
+  if type(path) ~= "string" then
+    return path
+  end
+  if path == "~" or path:sub(1, 2) == "~/" then
+    local home = os.getenv("HOME")
+    if home and home ~= "" then
+      return home .. path:sub(2)
+    end
+  end
+  return path
+end
+
 function M.serialize(todos)
   local lines = {}
   for _, item in ipairs(todos) do

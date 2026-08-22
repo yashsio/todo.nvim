@@ -37,6 +37,9 @@ function M.open(list)
   end
 
   local function render()
+    if not api.nvim_buf_is_valid(buf) or not api.nvim_win_is_valid(win) then
+      return
+    end
     local lines = {}
     line_map = {}
     local stats = list:count()

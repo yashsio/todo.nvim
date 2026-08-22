@@ -10,7 +10,7 @@ end
 function TodoList.new(opts)
   opts = opts or {}
   local self = setmetatable({}, TodoList)
-  self.file = opts.file
+  self.file = store.expand(opts.file)
   self.items = (self.file and store.load(self.file)) or {}
   for _, item in ipairs(opts.items or {}) do
     self:add(item.text, item.done)
@@ -95,7 +95,7 @@ function TodoList:sort_pending_first()
 end
 
 function TodoList:save(path)
-  path = path or self.file
+  path = store.expand(path or self.file)
   if not path then
     return nil, "no file configured"
   end
