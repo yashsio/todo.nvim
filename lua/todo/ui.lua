@@ -13,7 +13,7 @@ local function open_float(bufnr)
     height = height,
     style = "minimal",
     border = "rounded",
-    title = " todo ",
+    title = " Todo ",
     title_pos = "center",
   })
 end
@@ -86,7 +86,7 @@ function M.open(list)
   end
 
   local function add_current()
-    vim.ui.input({ prompt = " new todo: " }, function(text)
+    vim.ui.input({ prompt = " New Todo: " }, function(text)
       if not text or text == "" then
         return
       end
