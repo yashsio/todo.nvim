@@ -14,7 +14,7 @@ Using lazy.nvim, add the following in init.lua or dependending on you setup:
 
 ```lua
 {
-  "thestaccato/todo.nvim",
+  "yashsio/todo.nvim",
   config = function()
     require("todo").setup({ file = "~/.todos.txt" })
   end,
