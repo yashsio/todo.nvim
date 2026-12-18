@@ -2,3 +2,4 @@ result
 .luacheckcache
 *.luac
 
+doc/tags

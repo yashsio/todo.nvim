@@ -1,9 +1,3 @@
 std = "lua51"
-
-files["plugin"] = {
-  globals = { "vim" },
-}
-
-files["lua/todo/ui.lua"] = {
-  globals = { "vim" },
-}
+max_line_length = 100
+globals = { "vim" }

@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: Neovim ${{ matrix.neovim }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        neovim: [v0.9.5, stable]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: ${{ matrix.neovim }}
+      - name: Run core tests
+        run: nvim --headless -u NONE -c 'lua package.path="lua/?.lua;lua/?/init.lua;"..package.path; dofile("tests/run_tests.lua")' -c 'qa!'
+      - name: Run UI tests
+        run: make test-ui
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua and luacheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1 luarocks
+          sudo luarocks install luacheck
+      - name: Lint
+        run: luacheck lua plugin tests
+      - name: Run core tests with Lua 5.1
+        run: lua5.1 tests/run_tests.lua
