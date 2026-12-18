@@ -231,6 +231,8 @@ check("toggle, add, edit, and delete save immediately", function()
   press("<CR>")
   eq(lines()[1], "[x] first")
   eq(read_file(path), "- [x] first\n")
+  eq(vim.wo[active_ui.win].cursorline, true)
+  assert_true(stringify(vim.api.nvim_win_get_config(active_ui.win).title):match("0 pending / 1 done"))
 
   queue_input("second")
   press("a")

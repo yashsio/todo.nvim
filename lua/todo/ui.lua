@@ -122,6 +122,16 @@ local function geometry(list, config)
   }
 end
 
+local function apply_window_options(win)
+  vim.wo[win].wrap = false
+  vim.wo[win].cursorline = true
+  vim.wo[win].scrolloff = 2
+  vim.wo[win].signcolumn = "no"
+  vim.wo[win].number = false
+  vim.wo[win].relativenumber = false
+  vim.wo[win].foldcolumn = "0"
+end
+
 local function buffer_lines(list, keys)
   local lines = {}
   if #list.items == 0 then
@@ -178,13 +188,7 @@ function M.open(list)
 
   local geom = geometry(list, config)
   local win = api.nvim_open_win(buf, true, geom)
-  vim.wo[win].wrap = false
-  vim.wo[win].cursorline = true
-  vim.wo[win].scrolloff = 2
-  vim.wo[win].signcolumn = "no"
-  vim.wo[win].number = false
-  vim.wo[win].relativenumber = false
-  vim.wo[win].foldcolumn = "0"
+  apply_window_options(win)
 
   local function render()
     if not api.nvim_buf_is_valid(buf) or not api.nvim_win_is_valid(win) then
@@ -224,6 +228,7 @@ function M.open(list)
       end
     end
     pcall(api.nvim_win_set_config, win, geometry(list, config))
+    apply_window_options(win)
   end
 
   local function line_count()
