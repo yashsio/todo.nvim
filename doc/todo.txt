@@ -1,0 +1,149 @@
+*todo.nvim* *todo.txt*                     Minimal todo list for Neovim
+
+==============================================================================
+CONTENTS                                                     *todo.nvim-contents*
+
+    1. Introduction ............................. |todo.nvim-introduction|
+    2. Setup .................................... |todo.nvim-setup|
+    3. Commands ................................. |todo.nvim-commands|
+    4. Window keymaps ........................... |todo.nvim-keymaps|
+    5. File format .............................. |todo.nvim-file-format|
+    6. Lua API .................................. |todo.nvim-api|
+    7. Health ................................... |todo.nvim-health|
+
+==============================================================================
+1. INTRODUCTION                                     *todo.nvim-introduction*
+
+Todo.nvim is a small, dependency-free todo list stored in a human-editable
+Markdown task file. The core is pure Lua 5.1; only the UI layer uses the
+Neovim API. Requires Neovim 0.9 or newer.
+
+==============================================================================
+2. SETUP                                                 *todo.nvim-setup*
+
+                                                          *todo.setup()*
+require("todo").setup({opts})
+
+All keys are optional:
+
+  file                 Path to the todo file. Defaults to
+                       `stdpath("data") .. "/todo.txt"` in Neovim, or
+                       `~/.todos.txt` in plain Lua. If the new default does
+                       not exist but `~/.todos.txt` does, the legacy file is
+                       used.
+  sort_pending_first   Boolean. Keep pending todos above completed ones
+                       after toggling or adding an item. Default: false.
+  keymaps              `false` to disable all buffer keymaps, or a table with
+                       per-action overrides. Values may be a key string, a
+                       list of key strings, or `false` to disable an action.
+                       Actions: toggle, add, edit, delete, clear_done, undo,
+                       move_up, move_down, sort, reload, help, close.
+  window               Table with `width`, `height`, `border`, and `title`.
+                       Width and height are maximums; the window shrinks to
+                       fit the list and editor size. Border accepts any
+                       `nvim_open_win` border value.
+
+Unknown options and invalid values raise an error. Parent directories for
+`file` are created automatically on setup or first save.
+
+==============================================================================
+3. COMMANDS                                           *todo.nvim-commands*
+
+                                                                   *:Todo*
+:Todo                   Open the todo window, or focus and refresh it if it
+                        is already open.
+
+                                                                *:TodoAdd*
+:TodoAdd [text]         Add a todo. With no text, prompts with
+                        `vim.ui.input()`.
+
+                                                          *:TodoClearDone*
+:TodoClearDone          Remove all completed todos and save.
+
+                                                               *:TodoSort*
+:TodoSort               Stable-sort pending todos before completed ones and
+                        save.
+
+                                                             *:TodoReload*
+:TodoReload             Reload the shared list from disk.
+
+==============================================================================
+4. WINDOW KEYMAPS                                       *todo.nvim-keymaps*
+
+These are the defaults; see |todo.nvim-setup| to remap or disable them.
+
+  <CR>       Toggle done/pending
+  a          Add a todo
+  e          Edit the todo under the cursor
+  d          Delete the todo under the cursor
+  u          Undo the last change (including toggles and deletes)
+  J / K      Move the todo down / up
+  s          Sort pending todos first
+  C          Remove all completed todos
+  R          Reload from disk
+  ?          Show the active keymaps
+  q / <Esc>  Close the window
+
+Every mutation is saved immediately. The window is a singleton and sizes
+itself to fit its contents. At most 100 undo steps are retained per session.
+
+==============================================================================
+5. FILE FORMAT                                     *todo.nvim-file-format*
+
+The file is a Markdown task list:
+
+  - [ ] pending task
+  - [x] completed task
+
+Non-task lines (headings, notes, blank lines), LF/CRLF line endings, and
+trailing-newline style are preserved on save. Writes are atomic (temporary
+file plus rename). If the file changes on disk while an unreloaded copy is in
+memory, `:save()` reports a conflict instead of overwriting it; reload first
+with `R` or `:TodoReload`.
+
+==============================================================================
+6. LUA API                                              *todo.nvim-api*
+
+local TodoList = require("todo").TodoList
+local list = TodoList.new({ file = "todos.txt" })
+
+  list:add(text [, done])       Add an item. Returns item, or nil, err.
+                                Rejects empty text and newlines.
+  list:get(index)               Get an item by 1-based index.
+  list:update(index, text)      Update text. Returns item, or nil, err.
+  list:toggle(index)            Flip completion state. Returns item, or
+                                nil, err.
+  list:remove(index)            Remove an item. Returns removed item, or
+                                nil, err.
+  list:move(index, delta)       Move an item by an integer delta. Returns
+                                item, or nil, err.
+  list:count()                  Returns { total, done, pending }.
+  list:clear_done()             Remove completed items. Returns count.
+  list:sort_pending_first()     Stable sort, pending above done.
+  list:is_dirty()               True when there are unsaved mutations.
+  list:is_disk_changed()        True when the file mtime differs from the
+                                loaded copy.
+  list:reload()                 Reload from disk. Returns true, or nil, err.
+  list:save([path])             Save atomically. Returns true, or nil, err.
+  list:snapshot()               Deep copy of items and document layout.
+  list:restore(snapshot)        Restore a snapshot. Returns list, or nil, err.
+
+require("todo").get_instance() returns the shared list configured via setup().
+require("todo").get_config() returns the resolved configuration.
+require("todo").count() returns { total, done, pending } for statuslines.
+
+A `todo` filetype/syntax is included for Markdown checkbox lists. Files ending
+in `.todos.txt` are detected automatically; use `:setfiletype todo` or a
+`vim.filetype.add()` rule for other paths.
+
+The store helpers `require("todo.store")` expose `parse`, `serialize`,
+`parse_document`, `serialize_document`, `load`, `load_document`, `save`,
+`save_document`, `expand`, `ensure_parent_dir`, and `mtime`.
+
+==============================================================================
+7. HEALTH                                             *todo.nvim-health*
+
+Run `:checkhealth todo` to inspect the configured file path, parent directory,
+keymap state, and Neovim version.
+
+vim:tw=78:ts=8:ft=help:norl:
